@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Personal Profile</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f172a; /* deep dark blue */
+    color: #e2e8f0;
+    margin: 0;
+    padding: 20px;
+}
+
+/* CONTAINER */
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: #1e293b; /* soft dark blue */
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+}
+
+/* SECTION */
+.section {
+    margin-bottom: 25px;
+}
+
+/* HEADINGS */
+h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #60a5fa; /* soft blue accent */
+    border-bottom: 1px solid #334155;
+    padding-bottom: 5px;
+}
+
+/* PROFILE */
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.profile-info {
+    flex: 1;
+}
+
+img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid #60a5fa;
+    transition: 0.3s;
+}
+
+img:hover {
+    transform: scale(1.05);
+}
+
+/* BUTTONS */
+button {
+    margin: 5px 5px 0 0;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #334155;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #60a5fa;
+    color: #0f172a;
+}
+
+/* LIST */
+ul {
+    padding: 0;
+}
+
+li {
+    list-style: none;
+    padding: 8px;
+    margin: 5px 0;
+    background: #0f172a;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+li:hover {
+    background: #334155;
+}
+
+/* SELECTED */
+.selected {
+    background: #60a5fa;
+    color: #0f172a;
+    font-weight: bold;
+}
+
+/* INPUT */
+input {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: white;
+}
+
+/* EDUCATION */
+#education {
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* RESET BUTTON */
+.reset-btn {
+    background: #dc2626;
+}
+
+.reset-btn:hover {
+    background: #ef4444;
+}
+
+.section input {
+    display: block;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- PROFILE -->
+<div class="section">
+<h2><i class="fa-solid fa-user"></i> Profile</h2>
+
+<div class="profile">
+    <img id="profilePic" src="https://via.placeholder.com/120">
+    <input type="file" id="fileInput" hidden>
+
+    <div class="profile-info">
+        <h1 id="name">Jhaspher Saez Dejado</h1>
+        <button onclick="editText('name')"><i class="fa-solid fa-pen"></i>Edit</button>
+
+        <p id="bio">YOUR DOM_MANIPULATOR</p>
+        <button onclick="editText('bio')"><i class="fa-solid fa-user-pen"></i>Edit</button>
+    </div>
+</div>
+</div>
+
+<!-- SKILLS -->
+<div class="section">
+<h2><i class="fa-solid fa-code"></i> Skills</h2>
+
+<ul id="skillsList">
+<li draggable="true">HTML</li>
+<li draggable="true">CSS</li>
+<li draggable="true">JavaScript</li>
+</ul>
+
+<button onclick="showInput('skill')"><i class="fa-solid fa-plus"></i>Add</button>
+<button onclick="deleteSelected('skillsList')"><i class="fa-solid fa-trash"></i>Delete</button>
+</div>
+
+<!-- EDUCATION -->
+<div class="section">
+<h2><i class="fa-solid fa-graduation-cap"></i> Education</h2>
+
+<div id="education">
+<p>School: (PARSU-GOA) PARTIDO STATE UNIVERSITY</p>
+<p>Course: BSIT - Bachelor Of Science and Information Technology</p>
+<p>Year: 2026</p>
+</div>
+
+<button onclick="editEducation()"><i class="fa-solid fa-pen"></i>Edit</button>
+</div>
+
+<!-- HOBBIES -->
+<div class="section">
+<h2><i class="fa-solid fa-gamepad"></i> Hobbies</h2>
+
+<ul id="hobbyList">
+<li draggable="true">Gaming</li>
+<li draggable="true">Coding</li>
+<li draggable="true">Music</li>
+</ul>
+
+<button onclick="showInput('hobby')"><i class="fa-solid fa-plus"></i>Add</button>
+<button onclick="deleteSelected('hobbyList')"><i class="fa-solid fa-trash"></i>Delete</button>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">
+<i class="fa-solid fa-rotate-left"></i> Reset
+</button>
+
+</div>
+
+<script>
+
+// PROFILE IMAGE
+const profilePic = document.getElementById("profilePic");
+const fileInput = document.getElementById("fileInput");
+
+profilePic.onclick = () => fileInput.click();
+
+fileInput.onchange = () => {
+    const reader = new FileReader();
+    reader.onload = e => {
+        profilePic.src = e.target.result;
+        localStorage.setItem("profilePic", e.target.result);
+        console.log("Profile picture updated");
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+};
+
+// EDIT TEXT
+function editText(id) {
+    const el = document.getElementById(id);
+    const input = document.createElement("input");
+    input.value = el.innerText;
+    el.replaceWith(input);
+    input.focus();
+
+    input.onblur = save;
+    input.onkeypress = e => { if (e.key === "Enter") save(); };
+
+    function save() {
+        const newEl = document.createElement(el.tagName);
+        newEl.id = id;
+        newEl.innerText = input.value;
+        input.replaceWith(newEl);
+        localStorage.setItem(id, input.value);
+        console.log(id + " edited");
+    }
+}
+
+// ADD INPUT
+function showInput(type) {
+    let container;
+
+    if (type === "skill") {
+        container = document.getElementById("skillsList").parentElement;
+    } else {
+        container = document.getElementById("hobbyList").parentElement;
+    }
+
+    // Check if input already exists
+    if (container.querySelector("input")) return;
+
+    const input = document.createElement("input");
+    input.placeholder = "Enter " + type + "...";
+
+    container.appendChild(input);
+    input.focus();
+
+    input.onkeypress = e => {
+        if (e.key === "Enter") {
+            addItem(type, input.value);
+            input.remove();
+        }
+    };
+
+    // Optional: remove if user clicks outside
+    input.onblur = () => input.remove();
+}
+
+// ADD ITEM
+function addItem(type, value) {
+    if (!value) return;
+
+    const li = document.createElement("li");
+    li.innerText = value;
+    li.draggable = true;
+
+    addEvents(li);
+
+    const list = type === "skill" ? skillsList : hobbyList;
+    list.appendChild(li);
+
+    saveData();
+    console.log(type + " added: " + value);
+}
+
+// DELETE
+function deleteSelected(listId) {
+    document.querySelectorAll(`#${listId} .selected`).forEach(i => i.remove());
+    saveData();
+    console.log("Item deleted");
+}
+
+// EVENTS
+function addEvents(li) {
+    li.onclick = () => {
+        li.classList.toggle("selected");
+        console.log("Item selected");
+    };
+
+    li.ondragstart = () => dragged = li;
+    li.ondragover = e => e.preventDefault();
+    li.ondrop = function() {
+        this.parentNode.insertBefore(dragged, this);
+        saveData();
+    };
+}
+
+let dragged;
+document.querySelectorAll("li").forEach(addEvents);
+
+// EDUCATION
+function editEducation() {
+    document.querySelectorAll("#education p").forEach(p => {
+        p.contentEditable = true;
+        p.onblur = () => {
+            p.contentEditable = false;
+            saveData();
+            console.log("Education edited");
+        };
+    });
+}
+
+// SAVE
+function saveData() {
+    localStorage.setItem("skills", skillsList.innerHTML);
+    localStorage.setItem("hobbies", hobbyList.innerHTML);
+    localStorage.setItem("education", education.innerHTML);
+}
+
+// LOAD
+window.onload = () => {
+    if(localStorage.skills) skillsList.innerHTML = localStorage.skills;
+    if(localStorage.hobbies) hobbyList.innerHTML = localStorage.hobbies;
+    if(localStorage.education) education.innerHTML = localStorage.education;
+    if(localStorage.profilePic) profilePic.src = localStorage.profilePic;
+    if(localStorage.name) document.getElementById("name").innerText = localStorage.name;
+    if(localStorage.bio) document.getElementById("bio").innerText = localStorage.bio;
+
+    document.querySelectorAll("li").forEach(addEvents);
+};
+
+// RESET
+function resetAll() {
+    localStorage.clear();
+    location.reload();
+}
+</script>
+
+</body>
+</html>
